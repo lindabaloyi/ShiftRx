@@ -1,0 +1,211 @@
+🧾 Product Requirements Document (PRD)
+Project Title: Healthcare Staffing Marketplace (Take-Home Challenge)
+📘 Overview
+
+This application is a mini healthcare staffing marketplace where healthcare providers can browse available shifts, apply to work them, withdraw applications, and view their active applications.
+
+The platform simulates a simplified version of a staffing system where hospitals (facilities) post shifts and nurses (providers) can claim them.
+
+🎯 Objective
+
+To demonstrate full-stack proficiency by building a working prototype using:
+
+Next.js for the frontend & backend API routes
+
+Prisma ORM with SQLite for database operations
+
+Tailwind CSS for styling
+
+Simple REST APIs for core functionality
+
+🧩 Core Features
+#	Feature	Description
+1	Browse Shifts	List all shifts, showing title, facility, location, schedule, and current status (OPEN/HIRED).
+2	Apply for Shift	A provider can apply for an open shift (only once per shift).
+3	Withdraw Application	If a provider has already applied, they can withdraw their application.
+4	View My Applications	A provider can view all shifts they’ve applied to, including withdrawn or hired statuses.
+5	Hire Endpoint (API only)	A separate /api/hire endpoint allows an admin or system action to mark a provider as “HIRED” and close the shift.
+6	Switch User	Simple dropdown selector to simulate different providers (Alice, Bob, Clara).
+🧱 System Architecture
+
+Frontend:
+
+Next.js pages and components (React-based)
+
+Tailwind CSS for styling
+
+Fetch API for communication with backend routes
+
+Backend:
+
+Next.js API routes (pages/api)
+
+Prisma ORM for all database operations
+
+SQLite as the database (local file storage)
+
+Database Schema:
+
+User: stores provider info
+
+Shift: stores available jobs (facility, rate, times, etc.)
+
+Application: join table connecting users and shifts with status
+
+🗃️ Data Model (Prisma Schema)
+enum ShiftStatus {
+  OPEN
+  HIRED
+  CANCELLED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  WITHDRAWN
+  REJECTED
+  HIRED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  applications Application[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Shift {
+  id              String         @id @default(cuid())
+  title           String
+  description     String?
+  facilityName    String
+  location        String?
+  startsAt        DateTime
+  endsAt          DateTime
+  hourlyRateCents Int
+  status          ShiftStatus    @default(OPEN)
+  hiredProviderId String?
+  applications    Application[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model Application {
+  id        String            @id @default(cuid())
+  shiftId   String
+  userId    String
+  status    ApplicationStatus @default(APPLIED)
+  createdAt DateTime          @default(now())
+
+  shift     Shift   @relation(fields: [shiftId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+
+  @@unique([shiftId, userId])
+}
+
+🔌 API Endpoints
+Endpoint	Method	Description
+/api/shifts?userId=	GET	List all shifts, with indicator if the user applied.
+/api/apply	POST	Apply for a shift. { userId, shiftId }
+/api/withdraw	POST	Withdraw from a shift. { userId, shiftId }
+/api/applications?userId=	GET	List all applications by a specific user.
+/api/hire	POST	Mark application as HIRED and update shift status. { applicationId, shiftId }
+/api/_meta-users	GET	List all test users for switch-user dropdown.
+🧠 Business Logic
+
+A shift can only be HIRED once.
+
+A user cannot apply for the same shift more than once (@@unique([shiftId, userId])).
+
+Withdrawing an application changes status to WITHDRAWN (does not delete record).
+
+Hiring a user:
+
+Marks shift as HIRED
+
+Assigns hiredProviderId
+
+Updates application status to HIRED
+
+All other applications remain unchanged
+
+💻 UI Requirements
+Section	Description
+Header Section	Displays page title and user switcher dropdown.
+Shift List	Shows shift title, facility name, time, and rate.
+Buttons	“Apply” (blue) for open shifts; “Withdraw” (gray) if already applied.
+My Applications	(Optional tab or page) Lists all shifts the user has interacted with.
+
+Styling Framework: TailwindCSS
+Responsiveness: Basic desktop-friendly layout (mobile optional for MVP)
+
+🧪 Testing Scenarios
+
+Apply Flow
+
+Select user Alice.
+
+Click “Apply” on a shift.
+
+Confirm button changes to “Withdraw”.
+
+Withdraw Flow
+
+Click “Withdraw”.
+
+Confirm shift updates correctly in UI.
+
+Hire Endpoint
+
+Use curl or Postman to call /api/hire with valid IDs.
+
+Confirm shift status changes to HIRED.
+
+⚙️ Tech Stack
+Layer	Technology
+Frontend	Next.js 14 (React)
+Styling	Tailwind CSS
+ORM	Prisma
+Database	SQLite
+API	REST (via Next.js API routes)
+Hosting (optional)	Replit or Vercel
+🚀 Setup Instructions
+npm install
+npx prisma migrate dev --name init
+npx prisma db seed
+npm run dev
+
+
+Then open:
+👉 http://localhost:3000
+
+🔗 Submission Instructions
+
+Push project to GitHub (public repo).
+
+Add README.md with:
+
+How to run locally
+
+Short notes on decisions made
+
+Invite the reviewer:
+
+GitHub username: @julianianni
+
+Optionally, record a short Loom walkthrough (2–3 min).
+
+🧩 Future Improvements (for discussion)
+
+Add authentication (NextAuth or Clerk)
+
+Role-based access (Admin / Provider)
+
+Real-time updates via WebSockets
+
+Pagination & filters for shifts
+
+Email notification system
+
+✅ End of PRD
