@@ -16,12 +16,21 @@ Preferred communication style: Simple, everyday language.
 
 **Framework**: Next.js with React 19
 - **Pages-based routing**: The application uses Next.js Pages Router (not App Router) with a single main page (`pages/index.tsx`) that serves as the primary UI
-- **Component structure**: Single-page application with dynamic state management using React hooks
-- **Styling approach**: Tailwind CSS 4.0 for utility-first styling with global styles defined in `styles/globals.css`
+- **Component structure**: Single-page application with dynamic state management using React hooks and tab-based navigation
+- **Navigation system**: Three main tabs accessible via sidebar - Home, Shifts, and Applications
+  - **Home tab**: Dashboard with promotional cards, upcoming shifts preview, available shifts preview, and performance metrics
+  - **Shifts tab**: Full listing of all available shifts in the system
+  - **Applications tab**: Complete view of user's application history with color-coded status badges
+- **Styling approach**: Tailwind CSS 3.x for utility-first styling with global styles defined in `styles/globals.css`
 - **Icon system**: Lucide React for consistent iconography throughout the UI
 - **TypeScript integration**: Fully typed components and API responses for type safety
 
-**Design Rationale**: The pages-based architecture was chosen for simplicity in this prototype, making it easy to add new routes. Tailwind CSS provides rapid UI development without custom CSS files, while TypeScript ensures type safety across the codebase.
+**Status Badge System**: Application statuses are visually distinguished with color-coded badges:
+- **APPLIED**: Blue badge (bg-blue-100 text-blue-700) - indicates active application pending review
+- **WITHDRAWN**: Gray badge (bg-gray-100 text-gray-700) - indicates user has withdrawn their application
+- **HIRED**: Green badge (bg-green-100 text-green-700) - indicates provider was hired for the shift
+
+**Design Rationale**: The pages-based architecture was chosen for simplicity in this prototype, making it easy to add new routes. The tab-based navigation provides clear separation of concerns while maintaining a single-page experience. Tailwind CSS provides rapid UI development without custom CSS files, while TypeScript ensures type safety across the codebase.
 
 ### Backend Architecture
 
