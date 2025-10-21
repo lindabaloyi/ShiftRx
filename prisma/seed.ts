@@ -32,9 +32,9 @@ async function main() {
   const dayAfter = new Date(now);
   dayAfter.setDate(dayAfter.getDate() + 2);
 
-  await prisma.shift.createMany({
-    data: [
-      {
+  const shifts = await Promise.all([
+    prisma.shift.create({
+      data: {
         title: 'Pharmacy Technician',
         description: 'Assist pharmacists with medication dispensing and patient care',
         facilityName: 'Green Valley Pharmacy',
@@ -44,7 +44,9 @@ async function main() {
         hourlyRateCents: 7500,
         status: 'OPEN',
       },
-      {
+    }),
+    prisma.shift.create({
+      data: {
         title: 'Pharmacy Technician',
         description: 'Support pharmacy operations and customer service',
         facilityName: 'Green Valley Pharmacy',
@@ -54,7 +56,9 @@ async function main() {
         hourlyRateCents: 7500,
         status: 'OPEN',
       },
-      {
+    }),
+    prisma.shift.create({
+      data: {
         title: 'Registered Nurse - ER',
         description: 'Emergency room nursing care',
         facilityName: 'Springfield Medical Center',
@@ -64,7 +68,9 @@ async function main() {
         hourlyRateCents: 9500,
         status: 'OPEN',
       },
-      {
+    }),
+    prisma.shift.create({
+      data: {
         title: 'Medical Assistant',
         description: 'Support physicians with patient care and administrative tasks',
         facilityName: 'Family Health Clinic',
@@ -74,7 +80,9 @@ async function main() {
         hourlyRateCents: 6500,
         status: 'OPEN',
       },
-      {
+    }),
+    prisma.shift.create({
+      data: {
         title: 'Certified Nursing Assistant',
         description: 'Provide basic patient care and assistance',
         facilityName: 'Sunrise Senior Living',
@@ -84,12 +92,35 @@ async function main() {
         hourlyRateCents: 5500,
         status: 'OPEN',
       },
-    ],
+    }),
+  ]);
+
+  const peter = await prisma.user.findUnique({
+    where: { email: 'peter@example.com' },
   });
+
+  if (peter) {
+    await prisma.application.create({
+      data: {
+        userId: peter.id,
+        shiftId: shifts[0].id,
+        status: 'APPLIED',
+      },
+    });
+
+    await prisma.application.create({
+      data: {
+        userId: peter.id,
+        shiftId: shifts[1].id,
+        status: 'APPLIED',
+      },
+    });
+  }
 
   console.log('✅ Seed completed successfully!');
   console.log('Created users: Alice Johnson, Bob Williams, Clara Davis, Peter Parker');
   console.log('Created 5 shifts');
+  console.log('Created 2 sample applications for Peter Parker');
 }
 
 main()
