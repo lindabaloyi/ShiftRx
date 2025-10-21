@@ -328,13 +328,11 @@ export default function Home() {
                     <div className="grid grid-cols-2 gap-4">
                       {upcomingShifts.slice(0, 2).map((app) => (
                         <div key={app.id} className="bg-white rounded-xl p-6 border border-gray-200">
-                          <div className="flex items-start justify-between mb-4">
-                            <div>
-                              <h4 className="font-semibold text-gray-900 mb-1">Upcoming Shift</h4>
-                              <span className="inline-block px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">
-                                Applied
-                              </span>
-                            </div>
+                          <div className="flex items-center justify-between mb-4">
+                            <h4 className="font-semibold text-gray-900">Upcoming Shift</h4>
+                            <span className="inline-block px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">
+                              Applied
+                            </span>
                           </div>
                           <div className="space-y-2 mb-4">
                             <div className="flex items-start gap-2 text-sm">
@@ -425,12 +423,14 @@ export default function Home() {
                           {formatTime(shift.startsAt, shift.endsAt)}
                         </div>
                       </div>
-                      <button
-                        onClick={() => handleApply(shift.id)}
-                        className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
-                      >
-                        Apply
-                      </button>
+                      <div className="border-t border-gray-200 pt-4">
+                        <button
+                          onClick={() => handleApply(shift.id)}
+                          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
+                        >
+                          Apply
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
