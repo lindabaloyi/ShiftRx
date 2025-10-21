@@ -11,7 +11,8 @@ import {
   Bell,
   Briefcase,
   ChevronRight,
-  LogOut
+  LogOut,
+  FileText
 } from 'lucide-react';
 
 interface User {
@@ -50,7 +51,7 @@ export default function Home() {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'home' | 'shifts'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'shifts' | 'applications'>('home');
 
   useEffect(() => {
     fetchUsers();
@@ -228,6 +229,17 @@ export default function Home() {
                 <Calendar className="w-5 h-5" />
                 Shifts
               </button>
+              <button
+                onClick={() => setActiveTab('applications')}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  activeTab === 'applications'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-700 hover:bg-gray-100'
+                }`}
+              >
+                <FileText className="w-5 h-5" />
+                Applications
+              </button>
               <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
                 <MessageSquare className="w-5 h-5" />
                 Messages
@@ -370,72 +382,137 @@ export default function Home() {
               </>
             )}
 
-            <div className="mb-8">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-bold text-gray-900">
-                  {activeTab === 'shifts' ? 'All Available Shifts' : 'Explore available shifts'}
-                </h3>
-                {activeTab === 'home' && (
-                  <button 
-                    onClick={() => setActiveTab('shifts')}
-                    className="text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1"
-                  >
-                    View all
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
+{(activeTab === 'home' || activeTab === 'shifts') && (
+              <div className="mb-8">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-bold text-gray-900">
+                    {activeTab === 'shifts' ? 'All Available Shifts' : 'Explore available shifts'}
+                  </h3>
+                  {activeTab === 'home' && (
+                    <button 
+                      onClick={() => setActiveTab('shifts')}
+                      className="text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                    >
+                      View all
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
 
-              {loading ? (
-                <div className="text-center py-12">
-                  <p className="text-gray-500">Loading shifts...</p>
-                </div>
-              ) : availableShifts.length === 0 ? (
-                <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
-                  <p className="text-gray-500">No available shifts at the moment</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-4">
-                  {(activeTab === 'shifts' ? availableShifts : availableShifts.slice(0, 2)).map((shift) => (
-                    <div key={shift.id} className="bg-white rounded-xl p-6 border border-gray-200 hover:shadow-md transition-shadow">
-                      <div className="flex items-start justify-between mb-4">
-                        <div>
-                          <h4 className="font-semibold text-gray-900 mb-1">{shift.title}</h4>
-                          <p className="text-lg font-bold text-blue-600">
-                            {formatHourlyRate(shift.hourlyRateCents)}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="space-y-2 mb-4">
-                        <div className="flex items-start gap-2 text-sm">
-                          <MapPin className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                {loading ? (
+                  <div className="text-center py-12">
+                    <p className="text-gray-500">Loading shifts...</p>
+                  </div>
+                ) : availableShifts.length === 0 ? (
+                  <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
+                    <p className="text-gray-500">No available shifts at the moment</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-4">
+                    {(activeTab === 'shifts' ? availableShifts : availableShifts.slice(0, 2)).map((shift) => (
+                      <div key={shift.id} className="bg-white rounded-xl p-6 border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="flex items-start justify-between mb-4">
                           <div>
-                            <p className="font-medium text-gray-900">{shift.facilityName}</p>
-                            <p className="text-gray-600 text-xs">{shift.location}</p>
+                            <h4 className="font-semibold text-gray-900 mb-1">{shift.title}</h4>
+                            <p className="text-lg font-bold text-blue-600">
+                              {formatHourlyRate(shift.hourlyRateCents)}
+                            </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <CalendarDays className="w-4 h-4 text-gray-400" />
-                          {formatDate(shift.startsAt)} • {calculateDuration(shift.startsAt, shift.endsAt)}
+                        <div className="space-y-2 mb-4">
+                          <div className="flex items-start gap-2 text-sm">
+                            <MapPin className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="font-medium text-gray-900">{shift.facilityName}</p>
+                              <p className="text-gray-600 text-xs">{shift.location}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 text-sm text-gray-600">
+                            <CalendarDays className="w-4 h-4 text-gray-400" />
+                            {formatDate(shift.startsAt)} • {calculateDuration(shift.startsAt, shift.endsAt)}
+                          </div>
+                          <div className="flex items-center gap-2 text-sm text-gray-600">
+                            <Clock className="w-4 h-4 text-gray-400" />
+                            {formatTime(shift.startsAt, shift.endsAt)}
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Clock className="w-4 h-4 text-gray-400" />
-                          {formatTime(shift.startsAt, shift.endsAt)}
+                        <div className="border-t border-gray-200 pt-4 flex justify-end">
+                          <button
+                            onClick={() => handleApply(shift.id)}
+                            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
+                          >
+                            Apply
+                          </button>
                         </div>
                       </div>
-                      <div className="border-t border-gray-200 pt-4">
-                        <button
-                          onClick={() => handleApply(shift.id)}
-                          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
-                        >
-                          Apply
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'applications' && (
+              <div className="mb-8">
+                <h3 className="text-xl font-bold text-gray-900 mb-4">My Applications</h3>
+                {loading ? (
+                  <div className="text-center py-12">
+                    <p className="text-gray-500">Loading applications...</p>
+                  </div>
+                ) : applications.length === 0 ? (
+                  <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
+                    <p className="text-gray-500">You haven't applied to any shifts yet</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {applications.map((app) => {
+                      const getStatusBadge = (status: string) => {
+                        switch (status) {
+                          case 'APPLIED':
+                            return <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded">Applied</span>;
+                          case 'WITHDRAWN':
+                            return <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded">Withdrawn</span>;
+                          case 'HIRED':
+                            return <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">Hired</span>;
+                          default:
+                            return <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded">{status}</span>;
+                        }
+                      };
+
+                      return (
+                        <div key={app.id} className="bg-white rounded-xl p-6 border border-gray-200">
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <h4 className="font-semibold text-gray-900 mb-1">{app.shift.title}</h4>
+                              <p className="text-lg font-bold text-blue-600">
+                                {formatHourlyRate(app.shift.hourlyRateCents)}
+                              </p>
+                            </div>
+                            {getStatusBadge(app.status)}
+                          </div>
+                          <div className="space-y-2">
+                            <div className="flex items-start gap-2 text-sm">
+                              <MapPin className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                              <div>
+                                <p className="font-medium text-gray-900">{app.shift.facilityName}</p>
+                                <p className="text-gray-600 text-xs">{app.shift.location}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <CalendarDays className="w-4 h-4 text-gray-400" />
+                              {formatDate(app.shift.startsAt)} • {calculateDuration(app.shift.startsAt, app.shift.endsAt)}
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <Clock className="w-4 h-4 text-gray-400" />
+                              {formatTime(app.shift.startsAt, app.shift.endsAt)}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {activeTab === 'home' && (
               <div className="bg-white rounded-xl p-6 border border-gray-200">
